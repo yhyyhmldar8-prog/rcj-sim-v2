@@ -186,11 +186,11 @@ def predict_ball(st, lookahead=0.0):
 def drive(st, rcj, vx, vy, w=0.0):
     """Holonomic drive command in TEAM frame (vx=+attack, vy=+left, w=turn).
 
-    w>0 rotates clockwise-on-view-from-top in raw frame; symmetric ±20 scale.
-    Translations normalized; deadband stops all wheels. Updates stuck timer.
-    Wheel mapping reproduces the stub's empirically verified patterns
-    (motor() negates odd indices): forward=(+,-,-,+), left=(-,+,+,-),
-    spin w>0 = all equal; translation + turn superpose linearly.
+    w>0 turns toward +left (CCW); symmetric ±20 scale. Translations are
+    normalized; deadband stops all wheels. Updates stuck timer.
+    Wheel mapping reproduces the stub's verified patterns exactly
+    (forward=(+,-,-,+), left=(-,+,+,-), back=(-,-,+,+), spin=all-equal;
+    motor() internally negates odd indices). Translation + turn superpose.
     """
     mag = math.hypot(vx, vy)
     if mag > 1.0:
@@ -200,12 +200,12 @@ def drive(st, rcj, vx, vy, w=0.0):
         rcj.motor(0, 0, 0, 0)
         st["still"] = 0.0
         return
-    a = vx - vy   # diagonal component -> wheels 1,4
-    b = vx + vy   # anti-diagonal component -> wheels 2,3 (pre-negation arg)
+    a = vx - vy   # diagonal component -> args 1,4
+    b = vx + vy   # anti-diagonal component -> args 2,3
     v1 = a + w
-    v2 = b + w
+    v2 = -b + w
     v3 = -a + w
-    v4 = -b + w
+    v4 = b + w
     k = 20.0
     rcj.motor(int(k * clamp(v1, -1, 1)), int(k * clamp(v2, -1, 1)),
               int(k * clamp(v3, -1, 1)), int(k * clamp(v4, -1, 1)))
